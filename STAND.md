@@ -14,19 +14,21 @@ Zuletzt bearbeitet: 03.12.2026
 - Tierheim-Finder: Bestätigt ist nur die Adresse mit /en/ (Seitentitel „Tierheim-Finder“).
 - Beträge: Ehrenamtspauschale 960 €, Übungsleiterpauschale 3.300 € ab 01.01.2026 (Quelle: Bundesfinanzministerium, DSEE).
 
+- Repo BayTek1982/ehrenamt angelegt (Tekin), DNS-CNAME bei INWX gesetzt (Tekin, laut Meldung)
+- Webseiten-Dateien auf `main` hochgeladen (03.12.2026)
+
 ## Offen / als Nächstes
-1. Tekin: GitHub-Repo „ehrenamt“ anlegen + CNAME bei INWX → dann „erledigt“ melden
-2. Danach: Repo verbinden, `site/` hochladen, GitHub Pages einschalten, HTTPS prüfen
+1. Tekin: GitHub Pages einschalten (main, / root), Custom domain prüfen, „Enforce HTTPS“ anhaken. Die Cloud-Sitzung darf die Pages-Einstellung nicht selbst ändern.
+2. Danach https://ehrenamt.kompassapps.de am Handy testen (installieren, offline)
 3. Links etwa alle 6 Monate neu prüfen (Seiten ziehen um)
 
 ## Warten auf Tekin
-- „erledigt“ nach Repo + DNS
+- Pages-Einstellung (Link: https://github.com/BayTek1982/ehrenamt/settings/pages)
 
 ## Verbrauch bisher
 - 03.12.2026 · Konzept, Linkprüfung, Bau, Test, Artefakt, Webseiten-Dateien · Opus, hoch · geschätzt 20–25 % vom 5-Stunden-Fenster (nicht gemessen)
 
 ## Wo liegt was
-- App-Ordner: `ehrenamt/` (Artefakt-Quelle `app.html`, Webseite in `site/`)
+- Repo: https://github.com/BayTek1982/ehrenamt (Webseite im Hauptordner; Quelle für das Artefakt ist dieselbe App ohne Kopfteil)
 - Artefakt: https://claude.ai/artifact/4sMLBxJc6MBYsn6VpwdrWE
-- Ziel-Adresse: https://ehrenamt.kompassapps.de (noch nicht online)
-- Achtung: Die Cloud-Sitzung ist nicht dauerhaft. Die Dateien liegen erst nach dem Hochladen sicher auf GitHub.
+- Adresse: https://ehrenamt.kompassapps.de (online, sobald Pages an ist)
