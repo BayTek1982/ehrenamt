@@ -1,5 +1,5 @@
 // Service Worker: App offline nutzbar. Bei Änderungen die Versionsnummer erhöhen.
-const CACHE = 'ehrenamt-v1';
+const CACHE = 'ehrenamt-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
