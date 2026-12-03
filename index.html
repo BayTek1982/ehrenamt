@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ehrenamt-Finder</title>
+<meta name="theme-color" content="#0a0e13">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ehrenamt">
+
+<meta name="description" content="Finde in drei Fragen die Art von Ehrenamt, die zu deiner Zeit und deinen Stärken passt – mit geprüften Links zu echten Plattformen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, Kompass Dark (Tekins Design-System)
+   IDEA a terminal-style finder: three questions, then matching cards like tickets
+   PICTURE the bento start grid with one tile per area, the finder steps as the working thing
+   COLOUR near-black ground, light ink, one accent per area, mint as main accent
+   TYPE JetBrains Mono for headings + Inter for text
+   LAYOUT phone: one column; desktop: sidebar with search + bento grid */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f8,#0a0e13);--panel:light-dark(#ffffff,#111821);--panel2:light-dark(#eef1f4,#16202b);
+--line:light-dark(#d9dee4,#223041);--ink:light-dark(#0e1620,#e7edf3);--mute:light-dark(#4f5d6c,#93a3b4);
+--acc:light-dark(#0a8f6a,#3ee0a5);--acc-ink:light-dark(#ffffff,#04140e);
+--c-kinder:light-dark(#b77900,#f5b941);--c-senioren:light-dark(#8a3fd1,#c49bff);--c-tiere:light-dark(#c2500a,#ff8a3d);
+--c-umwelt:light-dark(#18853f,#4ade80);--c-sport:light-dark(#1f5fd1,#60a5fa);--c-gefluechtete:light-dark(#0b8077,#2dd4bf);
+--c-tafel:light-dark(#c62828,#f87171);--c-rettung:light-dark(#b0226b,#f472b6);--c-wissen:light-dark(#0a8f6a,#3ee0a5);--c-merk:light-dark(#4f5d6c,#c3cfdb)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em;line-height:1.1;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:48px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px 8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;background:none;border:0;padding:0}
+.brand svg{width:30px;height:30px;color:var(--acc)}
+.theme{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.theme button{border:0;background:none;padding:8px 12px;font-size:14px;color:var(--mute);min-height:40px}
+.theme button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);font-weight:600}
+.layout{display:grid;gap:24px}
+@media(min-width:1000px){.layout{grid-template-columns:260px minmax(0,1fr)}}
+aside.side{display:none}
+@media(min-width:1000px){aside.side{display:block;position:sticky;top:16px;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}}
+.side input{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.side nav{display:grid;gap:2px;margin-top:12px}
+.side nav button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:8px 10px;border-radius:10px;font-size:15px}
+.side nav button:hover{background:var(--panel2)}
+.side nav i{width:10px;height:10px;border-radius:3px;flex:none}
+.side .hits button{font-size:14px}
+.side small{display:block;color:var(--mute);margin:14px 0 4px;font-size:13px}
+.hero{padding-block:18px 22px}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+.hero p{color:var(--mute);max-width:60ch;margin:12px 0 0;font-size:17px}
+.bento{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:720px){.bento{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:150px;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--c)}
+.tile:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tile .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.tile .ico svg{width:26px;height:26px}
+.tile h3{font-size:17px;font-weight:700}
+.tile p{margin:0;color:var(--mute);font-size:14px;line-height:1.4}
+.tile .meta{margin-top:auto;font-size:13px;color:var(--c);font-family:"JetBrains Mono",monospace}
+.tile.big{grid-column:1/-1;min-height:0;padding:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--panel)),var(--panel) 70%);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+@media(min-width:720px){.tile.big{grid-column:span 2;grid-row:span 2}}
+.tile.big h3{font-size:clamp(24px,3.4vw,34px);font-weight:800}
+.tile.big p{font-size:16px;color:var(--ink);max-width:40ch}
+.steps3{display:grid;gap:8px;margin-top:10px}
+.steps3 div{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--panel2) 80%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.steps3 b{font-family:"JetBrains Mono",monospace;color:var(--acc);font-size:14px}
+.cta{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin-top:8px;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:12px;padding:12px 18px;min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600;text-decoration:none}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.back{background:none;border:0;color:var(--mute);padding:8px 0;font-size:15px;min-height:44px}
+.back:hover{color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
+.prog{display:flex;gap:6px;margin:6px 0 18px}
+.prog i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.prog i.on{background:var(--acc)}
+.q h2{font-size:clamp(24px,4vw,34px);font-weight:800}
+.q .hint{color:var(--mute);margin:8px 0 18px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:14px;min-height:56px}
+.opt .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;margin-top:1px}
+.opt.radio .box{border-radius:50%}
+.opt[aria-pressed=true]{border-color:var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 14%,var(--panel2))}
+.opt[aria-pressed=true] .box{border-color:var(--c,var(--acc));background:var(--c,var(--acc))}
+.opt[aria-pressed=true] .box::after{content:"";width:8px;height:8px;border-radius:2px;background:var(--panel)}
+.opt b{display:block;font-weight:600}
+.opt span{display:block;color:var(--mute);font-size:14px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;background:var(--panel2);white-space:nowrap}
+.pill.c{border-color:color-mix(in srgb,var(--c) 50%,var(--line));color:var(--c)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.card h3{font-size:18px;font-weight:700}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.match{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--c)}
+.sec{margin-top:30px}
+.sec>h2{font-size:22px;font-weight:800;margin-bottom:6px}
+.sec>p{color:var(--mute);margin:0 0 6px}
+.detail h1{font-size:clamp(28px,5vw,44px);font-weight:800;margin-top:6px}
+.detail .lead{font-size:18px;color:var(--mute);margin:10px 0 0;max-width:62ch}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:20px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.fact h3{font-size:14px;color:var(--fc);margin-bottom:6px}
+.fact p,.fact ul{margin:0;font-size:15px}
+.fact ul{padding-left:18px}
+.f-blue{--fc:light-dark(#1f5fd1,#60a5fa)}.f-green{--fc:light-dark(#18853f,#4ade80)}.f-gold{--fc:light-dark(#9a6700,#f5b941)}.f-red{--fc:light-dark(#c62828,#f87171)}
+.links{display:grid;gap:10px;margin-top:12px}
+.lnk{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none}
+.lnk:hover{border-color:var(--acc)}
+.lnk b{display:block}
+.lnk span{display:block;color:var(--mute);font-size:14px}
+.lnk em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.lnk .arr{flex:none;color:var(--acc);font-size:20px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.info h2{font-size:clamp(26px,4.5vw,40px);font-weight:800}
+.info h3{font-size:19px;margin:0 0 8px}
+.info p,.info li{font-size:16px}
+.info ul{padding-left:20px;margin:6px 0}
+.grid2{display:grid;gap:14px;margin-top:16px}
+@media(min-width:760px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big-num{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(34px,6vw,52px);color:var(--acc);white-space:nowrap}
+.calc{display:grid;gap:12px;margin-top:10px}
+.calc label{font-size:15px;font-weight:600}
+.calc input,.calc select{font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);width:100%;max-width:260px}
+.bar{height:16px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.res{font-size:16px}
+.empty{color:var(--mute);padding:20px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+.star{background:none;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:6px 12px;font-size:14px}
+.star[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,var(--panel));border-color:var(--acc)}
+footer{margin-top:40px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <button class="brand mono" id="home" aria-label="Zur Startseite">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="13"/><path d="M16 23s-6-3.8-6-8.3a3.4 3.4 0 0 1 6-2.2 3.4 3.4 0 0 1 6 2.2C22 19.2 16 23 16 23z" fill="currentColor" stroke="none"/></svg>
+      Ehrenamt-Finder
+    </button>
+    <div class="theme" role="group" aria-label="Farbmodus">
+      <button data-t="dark" aria-pressed="false">☾ Dunkel</button><button data-t="light" aria-pressed="false">☀ Hell</button><button data-t="auto" aria-pressed="false">◐ Auto</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="side" aria-label="Seitenleiste">
+      <label for="q" class="mono" style="font-size:14px">Suchen</label>
+      <input id="q" type="search" placeholder="z. B. Hund, Lesen, Tafel" autocomplete="off">
+      <div class="hits" id="hits"></div>
+      <small>Bereiche</small>
+      <nav id="sidenav"></nav>
+    </aside>
+    <main id="view" aria-live="polite"></main>
+  </div>
+  <footer>
+    Der Ehrenamt-Finder zeigt Arten von Ehrenamt und verlinkt auf echte Plattformen. Konkrete Einsätze vergibt die App nicht: Die findest du über die Links. Angaben zu Geld und Versicherung sind allgemeine Infos (Stand: Dezember 2026) und keine Rechts- oder Steuerberatung.
+  </footer>
+</div>
+
+<script>
+{
+const ICONS={
+kinder:'<path d="M3 13h8v8H3zM13 13h8v8h-8zM8 3h8v8H8z"/>',
+senioren:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+tiere:'<circle cx="6.5" cy="10" r="1.8"/><circle cx="17.5" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><path d="M12 12c-3 0-5 3.2-5 5.6C7 19.6 9 20 12 20s5-.4 5-2.4C17 15.2 15 12 12 12z"/>',
+umwelt:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/>',
+sport:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/>',
+gefluechtete:'<path d="M3 11l9-7 9 7v9H3zM10 20v-6h4v6"/>',
+tafel:'<path d="M4 9h16l-2 11H6zM8 9l4-5 4 5M9.5 13v3.5M14.5 13v3.5"/>',
+rettung:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+wissen:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/>',
+merk:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+
+const AREAS=[
+{id:'kinder',n:'Kinder & Jugend',d:'Vorlesen, beim Lernen helfen, Gruppen begleiten.'},
+{id:'senioren',n:'Ältere Menschen',d:'Besuchen, anrufen, im Alltag und mit Technik helfen.'},
+{id:'tiere',n:'Tiere',d:'Im Tierheim helfen, Gassi gehen, Tiere pflegen.'},
+{id:'umwelt',n:'Umwelt & Natur',d:'Natur pflegen, Lebensmittel retten, Müll sammeln.'},
+{id:'sport',n:'Sport',d:'Im Verein helfen, beim Turnier anpacken, trainieren.'},
+{id:'gefluechtete',n:'Geflüchtete',d:'Deutsch üben, im Alltag begleiten, ankommen helfen.'},
+{id:'tafel',n:'Tafel',d:'Lebensmittel abholen, sortieren und ausgeben.'},
+{id:'rettung',n:'Rettung & Notfall',d:'Sanitätsdienst, Katastrophenschutz, Wasserwacht.'}];
+const AREA=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+
+const TIMES=[
+{id:'einmal',b:'Einmalig, ein paar Stunden',s:'z. B. an einem Samstag oder bei einer Aktion'},
+{id:'wenig',b:'Regelmäßig, 1–2 Stunden pro Woche',s:'fester Termin, gut planbar'},
+{id:'viel',b:'Regelmäßig, 3 Stunden oder mehr',s:'pro Woche, auch mit Ausbildung'},
+{id:'flex',b:'Flexibel oder von zu Hause',s:'spontan, online oder am Telefon'}];
+const SKILLS=[
+{id:'reden',b:'Zuhören und reden'},{id:'lernen',b:'Lesen, lernen, erklären'},{id:'sprache',b:'Andere Sprachen'},
+{id:'anpacken',b:'Anpacken und Handwerk'},{id:'orga',b:'Organisieren'},{id:'sport',b:'Sport und Bewegung'},
+{id:'tiere',b:'Umgang mit Tieren'},{id:'technik',b:'Technik und Handy'},{id:'auto',b:'Autofahren'},
+{id:'kochen',b:'Kochen und Lebensmittel'},{id:'erstehilfe',b:'Erste Hilfe'},{id:'neu',b:'Ich will etwas Neues lernen'}];
+
+/* Geprüfte Links (Websuche, Dezember 2026). Keine erfundenen Einsätze oder Organisationen. */
+const L={
+am:{t:'Engagement-Plattform der Aktion Mensch',u:'https://www.aktion-mensch.de/ehrenamt/engagement-plattform',d:'Bundesweite Suche nach Ehrenamt in deiner Nähe, auch nur Aktionen (einmalig) oder von zu Hause.'},
+amtest:{t:'Engagement-Finder mit Selbsttest (Aktion Mensch)',u:'https://www.aktion-mensch.de/was-du-tun-kannst/ehrenamt/engagement-finder',d:'Kurzer Test: Welche Art von Ehrenamt passt zu dir?'},
+bagfa:{t:'Agenturatlas der Freiwilligenagenturen (bagfa)',u:'https://bagfa.de/agenturatlas/',d:'Alle Freiwilligenagenturen in Deutschland. Dort berät man dich persönlich und kostenlos.'},
+vostel:{t:'vostel.de',u:'https://vostel.de/de',d:'Plattform für kurze und lange Einsätze, auch zum einmaligen Ausprobieren.'},
+caritas:{t:'Engagementbörse der Caritas',u:'https://www.caritas.de/spendeundengagement/engagieren/ehrenamt/ehrenamtsangebote/engagementboerse',d:'Ehrenamtliche Angebote der Caritas in ganz Deutschland.'},
+mentor:{t:'Lesementor:in werden (LESEMENTOR Bundesverband)',u:'https://mentor-bundesverband.de/lesementorin-werden/',d:'Ein Kind beim Lesen begleiten. Mit Ortssuche für Vereine in deiner Nähe.'},
+silber:{t:'Silbernetz',u:'https://silbernetz.org/',d:'Telefonfreundschaften mit älteren Menschen, die sich einsam fühlen.'},
+drkbesuch:{t:'DRK-Besuchsdienst',u:'https://www.drk.de/hilfe-in-deutschland/senioren/altersgerechtes-wohnen/besuchsdienst/',d:'Infos zum Besuchsdienst des Deutschen Roten Kreuzes.'},
+drk:{t:'Ehrenamt beim DRK',u:'https://www.drk.de/mitwirken/ehrenamt/',d:'Engagementplattform des Deutschen Roten Kreuzes mit Suche nach dem DRK in deiner Nähe.'},
+malteseralt:{t:'Malteser: Ehrenamt in der Altenhilfe',u:'https://www.malteser.de/wohnen-pflegen/ehrenamtliches-engagement.html',d:'Ehrenamt in Senioreneinrichtungen der Malteser.'},
+malteser:{t:'Malteser: Einsatzfelder im Ehrenamt',u:'https://www.malteser.de/ehrenamtlich-helfen/einsatzfelder.html',d:'Überblick über alle Bereiche, in denen du bei den Maltesern helfen kannst.'},
+johanniter:{t:'Ehrenamt bei den Johannitern',u:'https://www.johanniter.de/mitarbeiten-lernen/ehrenamt/',d:'Rettungsdienst, Katastrophenschutz, Besuchsdienst, Jugendarbeit und mehr.'},
+dhpv:{t:'Ehrenamtliche Hospizarbeit (DHPV)',u:'https://www.dhpv.de/engagement_ehrenamtlich.html',d:'Infos des Deutschen Hospiz- und PalliativVerbands zum Einstieg.'},
+tierheim:{t:'Tierheim-Finder (Deutscher Tierschutzbund)',u:'https://www.tierschutzbund.de/en/find-an-animal-shelter/',d:'Verzeichnis der Tierheime und Tierschutzvereine mit Kontaktdaten.'},
+nabu:{t:'NABU: Aktiv werden vor Ort',u:'https://www.nabu.de/spenden-und-mitmachen/aktiv-vor-ort/index.html',d:'NABU-Gruppen in deiner Nähe. Mitmachen geht auch ohne Mitgliedschaft.'},
+bund:{t:'BUND vor Ort',u:'https://www.bund.net/ueber-uns/bund-vor-ort/',d:'Suche nach BUND-Gruppen über Ort oder Postleitzahl.'},
+foodsharing:{t:'foodsharing.de',u:'https://foodsharing.de/',d:'Lebensmittel bei Betrieben abholen und weiterverteilen.'},
+dosb:{t:'Wissen: Ehrenamt im Sport (DOSB)',u:'https://www.dosb.de/wissen/detail/ehrenamt-im-sport',d:'Was man im Sportverein ehrenamtlich machen kann.'},
+tafel:{t:'Tafel-Suche (Tafel Deutschland)',u:'https://www.tafel.de/ueber-uns/die-tafeln/tafel-suche',d:'Tafel in deiner Nähe über Postleitzahl oder Ort finden.'},
+vostelgef:{t:'vostel: Ehrenamt mit Geflüchteten – das erwartet dich',u:'https://vostel.de/blog/ehrenamt-mit-gefluechteten-migrantinnen/',d:'Ratgeber mit Tipps zum Einstieg.'},
+bfd:{t:'Einsatzstelle suchen (Bundesfreiwilligendienst)',u:'https://www.bundesfreiwilligendienst.de/bundesfreiwilligendienst/platz-einsatzstellensuche',d:'Offizielle Suche nach Einsatzstellen für den BFD.'},
+dguv:{t:'Versicherungsschutz im Ehrenamt (DGUV)',u:'https://www.dguv.de/de/ihr_partner/ehrenamt/index.jsp',d:'Die gesetzliche Unfallversicherung erklärt, wer versichert ist.'},
+dseevers:{t:'Versicherungen im Ehrenamt (DSEE)',u:'https://www.deutsche-stiftung-engagement-und-ehrenamt.de/dseeerklaert/versicherungen-mit-sicherheit-fuers-ehrenamt/',d:'Die Deutsche Stiftung für Engagement und Ehrenamt erklärt Haftpflicht und Unfallschutz.'},
+dseeberat:{t:'Versicherungsschutz-Beratung (DSEE)',u:'https://www.deutsche-stiftung-engagement-und-ehrenamt.de/versicherungsschutz-beratung/',d:'Beratung zu Versicherungsfragen im Ehrenamt.'},
+bmf:{t:'Bundesfinanzministerium: Ehrenamt wird gestärkt',u:'https://www.bundesfinanzministerium.de/Content/DE/Pressemitteilungen/Finanzpolitik/2025/09/2025-09-10-gemeinnuetzigkeitsrecht.html',d:'Erhöhung auf 960 Euro und 3.300 Euro.'},
+dseesteuer:{t:'Steueränderungsgesetz 2025 (DSEE-Rechtstipp)',u:'https://www.deutsche-stiftung-engagement-und-ehrenamt.de/dseerechtstipp/steueraenderungsgesetz/',d:'Was sich ab 2026 für Ehrenamtliche ändert.'}};
+
+/* Arten von Ehrenamt: z = Zeit, k = Können, a = Bereiche */
+const TYPES=[
+{id:'lesementor',t:'Lesementor:in für ein Kind',a:['kinder'],z:['wenig'],k:['lernen','reden'],
+kurz:'Du triffst dich jede Woche mit einem Schulkind und ihr lest zusammen.',
+was:['Ein Kind, eine Stunde pro Woche, meist an einer Schule in deiner Nähe.','Ihr lest, redet über Geschichten und spielt mit Wörtern.','Vorher gibt es ein Gespräch und ein Einführungsseminar im Verein.'],
+zeit:'Etwa 1 Stunde pro Woche, gedacht für ungefähr ein Jahr.',
+braucht:'Geduld und Freude am Lesen. Vorkenntnisse sind nicht nötig. Für die Arbeit mit Kindern wird oft ein erweitertes Führungszeugnis verlangt.',
+tipp:'Über die Ortssuche des Bundesverbands findest du den Verein in deiner Nähe.',l:['mentor','bagfa']},
+{id:'lernhilfe',t:'Hausaufgabenhilfe und Lernpatenschaft',a:['kinder','gefluechtete'],z:['wenig','viel'],k:['lernen','sprache','reden'],
+kurz:'Du hilfst Kindern oder Jugendlichen bei Hausaufgaben und beim Lernen.',
+was:['Oft in Schulen, Jugendtreffs oder Unterkünften, allein oder in kleinen Gruppen.','Du erklärst, übst und machst Mut. Du musst nicht alles wissen.','Manche Angebote richten sich gezielt an Kinder aus geflüchteten Familien.'],
+zeit:'Meist 1–2 Stunden pro Woche zu einem festen Termin.',
+braucht:'Geduld und Verlässlichkeit. Ein erweitertes Führungszeugnis wird meist verlangt.',
+tipp:'Gib auf der Engagement-Plattform „Hausaufgabenhilfe“ oder „Lernpate“ und deinen Ort ein.',l:['am','bagfa','vostel']},
+{id:'gruppen',t:'Kinder- und Jugendgruppen, Ferienfreizeiten',a:['kinder','sport'],z:['einmal','viel'],k:['orga','sport','anpacken','neu'],
+kurz:'Du begleitest Gruppenstunden, Ausflüge oder eine Ferienfreizeit.',
+was:['Spielen, basteln, draußen sein, auf die Gruppe achten.','Bei Freizeiten bist du einige Tage am Stück dabei.','Viele Verbände bieten eine Schulung für Jugendleiter:innen an.'],
+zeit:'Entweder einzelne Tage (Ausflug, Freizeit) oder regelmäßig jede Woche.',
+braucht:'Spaß an Gruppen und Verantwortung. Ein erweitertes Führungszeugnis ist üblich.',
+tipp:'Sportvereine, Wohlfahrtsverbände und Jugendrotkreuz suchen oft Betreuer:innen.',l:['am','drk','johanniter']},
+{id:'besuch',t:'Besuchsdienst für ältere Menschen',a:['senioren'],z:['wenig'],k:['reden'],
+kurz:'Du besuchst regelmäßig einen älteren Menschen zu Hause oder im Heim.',
+was:['Reden, zuhören, vorlesen, spazieren gehen oder zusammen Kaffee trinken.','Ihr lernt euch mit der Zeit kennen. Für viele ist der Besuch der Höhepunkt der Woche.','Keine Pflege: Darum kümmern sich Fachkräfte.'],
+zeit:'Meist 1–2 Stunden pro Woche.',
+braucht:'Zeit, Geduld und Freude an Gesprächen. Meist gibt es eine Einführung.',
+tipp:'Frag beim Kreisverband von DRK, Maltesern oder Johannitern in deiner Nähe nach.',l:['drkbesuch','malteseralt','johanniter','am']},
+{id:'telefon',t:'Telefonfreundschaft gegen Einsamkeit',a:['senioren'],z:['wenig','flex'],k:['reden'],
+kurz:'Du rufst einmal pro Woche einen älteren Menschen an, der sich einsam fühlt.',
+was:['Fester Termin, immer dieselbe Person, etwa eine Stunde Gespräch.','Das geht ganz bequem von zu Hause aus.','Bei Silbernetz gibt es Online-Schulungen und Begleitung für Ehrenamtliche.'],
+zeit:'Etwa 1 Stunde pro Woche.',
+braucht:'Ein Telefon, ein offenes Ohr und Verlässlichkeit.',
+tipp:'Ideal, wenn du wenig Zeit hast oder nicht mobil bist.',l:['silber']},
+{id:'technik',t:'Technik-Hilfe für Ältere',a:['senioren'],z:['einmal','wenig'],k:['technik','reden'],
+kurz:'Du erklärst Smartphone, Tablet oder Videoanrufe in Ruhe und verständlich.',
+was:['Sprechstunden in Treffs, Büchereien oder Seniorenheimen, manchmal auch zu Hause.','Fragen wie: „Wie schicke ich ein Foto?“ oder „Wie mache ich einen Videoanruf?“','Wichtig ist Geduld, nicht Profiwissen.'],
+zeit:'Einzelne Termine oder regelmäßige Sprechstunden.',
+braucht:'Sicherer Umgang mit Handy und Computer und viel Geduld.',
+tipp:'Such auf der Engagement-Plattform nach „Digital“ oder „Smartphone“.',l:['am','bagfa']},
+{id:'hospiz',t:'Hospizbegleitung',a:['senioren'],z:['viel'],k:['reden','neu'],
+kurz:'Du begleitest schwer kranke Menschen und ihre Familien in der letzten Lebenszeit.',
+was:['Da sein, zuhören, vorlesen, Angehörige entlasten.','Vorher gibt es einen Vorbereitungskurs. Der DHPV empfiehlt mindestens 100 Unterrichtsstunden und ein Praktikum.','Auch ohne Sterbebegleitung kannst du helfen, z. B. im Garten, am Empfang oder in der Küche.'],
+zeit:'Üblich ist ein Termin pro Woche für 2–3 Stunden, nach 6–12 Monaten Vorbereitung.',
+braucht:'Innere Stärke und Lust, dich mit dem Thema Sterben zu beschäftigen. Du wirst gut begleitet.',
+tipp:'Frag bei einem ambulanten Hospizdienst in deiner Nähe unverbindlich nach.',l:['dhpv','malteser']},
+{id:'tierheim',t:'Mithelfen im Tierheim',a:['tiere'],z:['wenig','viel','einmal'],k:['tiere','anpacken'],
+kurz:'Du gehst mit Hunden Gassi, kümmerst dich um Katzen oder hilfst beim Putzen.',
+was:['Gassi gehen, Tiere beschäftigen, Ställe und Gehege sauber machen.','Bei Festen, Basaren oder Spendenaktionen helfen.','Viele Tierheime haben feste Zeiten und eine Einweisung für Ehrenamtliche.'],
+zeit:'Oft feste Gassi-Zeiten pro Woche. Für Feste auch einmalig.',
+braucht:'Liebe zu Tieren, keine Angst vor Dreck. Für Gassi gibt es manchmal ein Mindestalter.',
+tipp:'Ruf beim Tierheim in deiner Nähe an oder schreib eine E-Mail und frag nach.',l:['tierheim','am']},
+{id:'natur',t:'Naturschutz-Gruppe vor Ort',a:['umwelt','tiere'],z:['einmal','wenig','viel'],k:['anpacken','neu','orga'],
+kurz:'Du pflegst Wiesen und Hecken, baust Nistkästen oder hilfst Kröten über die Straße.',
+was:['Pflegeeinsätze draußen, oft am Wochenende.','Tiere zählen, Kindern die Natur zeigen, Infostände betreuen.','Du bestimmst selbst, wie viel Zeit du gibst.'],
+zeit:'Einzelne Einsätze oder regelmäßige Gruppentreffen.',
+braucht:'Lust auf draußen. Vorwissen ist nicht nötig.',
+tipp:'Beim NABU kannst du auch ohne Mitgliedschaft mitmachen.',l:['nabu','bund']},
+{id:'foodsharing',t:'Lebensmittel retten',a:['umwelt','tafel'],z:['flex','einmal','wenig'],k:['kochen','auto','anpacken'],
+kurz:'Du holst übrige Lebensmittel bei Bäckereien oder Läden ab und verteilst sie weiter.',
+was:['Abholungen sprichst du selbst über die Plattform ab.','Die Lebensmittel teilst du mit anderen, z. B. über öffentliche „Fairteiler“.','Zum Start: anmelden, Quiz machen, dann mindestens drei Einführungsabholungen.'],
+zeit:'Sehr flexibel: Du suchst dir die Termine selbst aus.',
+braucht:'Zuverlässigkeit. Ein Fahrrad oder Auto hilft.',
+tipp:'Gut für Menschen mit wechselnden Arbeitszeiten.',l:['foodsharing']},
+{id:'aktion',t:'Einmalige Mitmach-Aktion',a:['umwelt','kinder','senioren','gefluechtete'],z:['einmal','flex'],k:['anpacken','orga','neu','reden'],
+kurz:'Ein Nachmittag Müll sammeln, ein Fest betreuen, eine Spendenaktion unterstützen.',
+was:['Keine feste Verpflichtung: Du hilfst einmal und schaust, ob es dir gefällt.','Ideal zum Ausprobieren oder für Leute mit wenig Zeit.','Manche Aktionen kannst du mit Freunden oder Kollegen machen.'],
+zeit:'Ein paar Stunden, ein einziges Mal.',
+braucht:'Nur Lust und gute Laune.',
+tipp:'Auf der Engagement-Plattform der Aktion Mensch kannst du gezielt nach „Aktionen“ filtern.',l:['am','vostel','bagfa']},
+{id:'sportfest',t:'Helfen im Sportverein',a:['sport'],z:['einmal','flex'],k:['anpacken','orga','auto','kochen'],
+kurz:'Beim Turnier, Vereinsfest oder Lauf mit anpacken.',
+was:['Aufbauen, Kuchen verkaufen, Startnummern ausgeben, Fahrdienste.','Kurze, klare Aufgaben, oft im Team.','Ein guter Einstieg, um den Verein kennenzulernen.'],
+zeit:'Einzelne Tage oder Stunden.',
+braucht:'Nichts Besonderes. Mitglied sein ist oft nicht nötig.',
+tipp:'Sprich den Vorstand oder die Abteilungsleitung deines Vereins direkt an.',l:['dosb','am']},
+{id:'trainer',t:'Übungsleiter:in oder Trainer:in',a:['sport','kinder'],z:['viel','wenig'],k:['sport','orga','lernen'],
+kurz:'Du leitest regelmäßig ein Training oder eine Sportgruppe.',
+was:['Training planen und leiten, für Kinder, Erwachsene oder Ältere.','Lizenzen (z. B. Übungsleiter) bilden Landessportbünde und Fachverbände aus.','Hier gilt die Übungsleiterpauschale (bis 3.300 Euro im Jahr steuerfrei).'],
+zeit:'Meist jede Woche zu festen Zeiten, dazu Turniere oder Spiele.',
+braucht:'Freude an Bewegung und an Menschen. Die Ausbildung bekommst du im Verein.',
+tipp:'Viele Vereine zahlen die Lizenz-Ausbildung für ihre Trainer:innen.',l:['dosb']},
+{id:'sprachpate',t:'Sprachpatenschaft und Sprachcafé',a:['gefluechtete'],z:['wenig','flex'],k:['sprache','reden','lernen'],
+kurz:'Du übst mit Geflüchteten oder Zugewanderten Deutsch im Gespräch.',
+was:['Im Sprachcafé in der Gruppe oder als Tandem zu zweit.','Über den Alltag reden: Einkaufen, Arbeit, Wetter, Familie.','Du musst kein Lehrer sein. Reden üben ist das Wichtigste.'],
+zeit:'Meist 1–2 Stunden pro Woche.',
+braucht:'Geduld und Interesse an anderen Kulturen. Andere Sprachen sind ein Plus, aber kein Muss.',
+tipp:'Freiwilligenagenturen kennen die Angebote in deiner Stadt.',l:['am','bagfa','vostelgef']},
+{id:'alltag',t:'Alltagsbegleitung für Geflüchtete',a:['gefluechtete'],z:['wenig','viel'],k:['reden','orga','sprache','auto'],
+kurz:'Du hilfst beim Ankommen: Briefe verstehen, Termine, Wohnungssuche.',
+was:['Mitgehen zu Ämtern oder zum Arzt, Formulare gemeinsam anschauen.','Hilfe zur Selbsthilfe: Die Menschen entscheiden selbst.','Für Rechtsfragen zum Asyl gibt es Fachleute. Dort verweist du hin.'],
+zeit:'Unterschiedlich, oft eine feste Patenschaft über Monate.',
+braucht:'Verlässlichkeit, Geduld, ein gutes Gespür für Grenzen.',
+tipp:'Such dir Anschluss an eine Initiative oder Organisation. Dort bist du auch eher versichert.',l:['am','caritas','bagfa','malteser']},
+{id:'tafel',t:'Mithelfen bei der Tafel',a:['tafel'],z:['wenig','viel'],k:['anpacken','auto','kochen','orga','reden'],
+kurz:'Du holst Lebensmittel ab, sortierst sie oder gibst sie an bedürftige Menschen aus.',
+was:['Fahrdienst: Lebensmittel bei Märkten abholen (oft mit Führerschein).','Sortieren und Lager: Ware prüfen, Kisten packen.','Ausgabe: Lebensmittel an Kundinnen und Kunden verteilen, freundlich und respektvoll.'],
+zeit:'Meist feste Schichten von einigen Stunden, z. B. einmal pro Woche.',
+braucht:'Verlässlichkeit und Teamgeist. Viele Tafeln suchen dringend Helfer:innen.',
+tipp:'Die Tafel-Suche zeigt meist die Zentrale. Frag dort nach Ausgabestellen in deiner Nähe.',l:['tafel']},
+{id:'sanitaet',t:'Sanitätsdienst und Katastrophenschutz',a:['rettung'],z:['viel'],k:['erstehilfe','anpacken','auto','neu'],
+kurz:'Du hilfst bei Großveranstaltungen, Unwettern oder Notfällen.',
+was:['Sanitätsdienst bei Konzerten, Märkten und Sportfesten.','Katastrophenschutz: Übungen und Einsätze, z. B. bei Hochwasser.','Die Ausbildung ist meist kostenlos und findet beim Verband statt.'],
+zeit:'Regelmäßige Dienstabende plus Einsätze, oft am Wochenende.',
+braucht:'Zuverlässigkeit und Belastbarkeit. Bei den Johannitern geht es ab 16 Jahren los.',
+tipp:'Frag beim Ortsverein von DRK, Johannitern oder Maltesern nach einem Schnuppertermin.',l:['drk','johanniter','malteser']},
+{id:'bfd',t:'Bundesfreiwilligendienst (BFD)',a:['kinder','senioren','umwelt','sport','gefluechtete','tafel','rettung','tiere'],z:['viel'],k:['neu','anpacken','orga','reden'],
+kurz:'Ein Freiwilligendienst über mehrere Monate, mit Taschengeld und Seminaren.',
+was:['Einsatz z. B. in Kitas, Pflege, Sport, Umwelt oder Tafeln.','Du bewirbst dich direkt bei einer anerkannten Einsatzstelle.','Für alle ab Ende der Schulpflicht. Es gibt keine Altersgrenze nach oben.'],
+zeit:'Meist 6 bis 18 Monate, in der Regel Vollzeit. Ab 27 Jahren auch Teilzeit möglich.',
+braucht:'Zeit für einen längeren Einsatz.',
+tipp:'Die offizielle Einsatzstellensuche filtert nach Ort und Bereich.',l:['bfd']}];
+const TYPE=Object.fromEntries(TYPES.map(t=>[t.id,t]));
+const GENERAL=['am','bagfa','amtest','vostel'];
+
+/* Zustand */
+const store={get(k,d){try{const v=localStorage.getItem('ehrenamt.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ehrenamt.'+k,JSON.stringify(v))}catch(e){}}};
+let ans=store.get('ans',{z:null,k:[],a:[]});
+let merk=store.get('merk',[]);
+let step=0;let stack=[];
+const V=document.getElementById('view');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cv=a=>`--c:var(--c-${a})`;
+
+/* Theme */
+const root=document.documentElement;
+function setTheme(t){if(t==='auto')delete root.dataset.theme;else root.dataset.theme=t;store.set('theme',t);document.querySelectorAll('.theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+document.querySelectorAll('.theme button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+setTheme(store.get('theme',root.dataset.theme||'auto'));
+
+function go(view,arg,push=true){if(push&&cur)stack.push(cur);cur={view,arg};render();window.scrollTo({top:0,behavior:'instant'})}
+let cur=null;
+function back(){cur=stack.pop()||{view:'start'};render();window.scrollTo({top:0,behavior:'instant'})}
+const backBtn=(label)=>`<button class="back" data-back>← ${esc(label)}</button>`;
+
+function render(){const r={start,finder,result,area,detail,wissen,merkliste}[cur.view];V.innerHTML=r(cur.arg);bind()}
+function bind(){
+V.querySelectorAll('[data-back]').forEach(b=>b.onclick=back);
+V.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const[v,a]=b.dataset.go.split(':');if(v==='finder')step=0;go(v,a)});
+V.querySelectorAll('[data-star]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleMerk(b.dataset.star);b.setAttribute('aria-pressed',merk.includes(b.dataset.star));b.textContent=merk.includes(b.dataset.star)?'★ Gemerkt':'☆ Merken'});
+}
+function toggleMerk(id){merk=merk.includes(id)?merk.filter(x=>x!==id):[...merk,id];store.set('merk',merk)}
+const starBtn=id=>`<button class="star" data-star="${id}" aria-pressed="${merk.includes(id)}">${merk.includes(id)?'★ Gemerkt':'☆ Merken'}</button>`;
+
+/* Startseite */
+function start(){
+const tiles=AREAS.map(a=>{const n=TYPES.filter(t=>t.a.includes(a.id)).length;return `<button class="tile" style="${cv(a.id)}" data-go="area:${a.id}"><span class="ico">${ico(a.id)}</span><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><span class="meta">${n} Ideen →</span></button>`}).join('');
+return `<section class="hero"><h1>Welches Ehrenamt passt zu dir?</h1><p>Drei kurze Fragen zu Zeit, Können und Interessen. Danach bekommst du passende Ideen, erfährst, was dich erwartet, und findest über geprüfte Links echte Einsätze in deiner Nähe.</p></section>
+<div class="bento">
+<button class="tile big" style="--c:var(--acc)" data-go="finder"><h3>Finder starten</h3><p>In etwa einer Minute zu deinen Vorschlägen.</p>
+<div class="steps3"><div><b>1</b>Wie viel Zeit hast du?</div><div><b>2</b>Was kannst du gut?</div><div><b>3</b>Was machst du gern?</div></div>
+<span class="cta">${ans.z?'Neu starten':'Los geht’s'} →</span></button>
+${tiles}
+<button class="tile" style="${cv('wissen')}" data-go="wissen"><span class="ico">${ico('wissen')}</span><h3>Gut zu wissen</h3><p>Versicherung, Ehrenamtspauschale und Führungszeugnis.</p><span class="meta">960 € steuerfrei →</span></button>
+<button class="tile" style="${cv('merk')}" data-go="merkliste"><span class="ico">${ico('merk')}</span><h3>Merkliste</h3><p>Ideen, die du dir gespeichert hast.</p><span class="meta">${merk.length} gemerkt →</span></button>
+${ans.z?`<button class="tile" style="--c:var(--acc)" data-go="result"><span class="ico">${ico('wissen')}</span><h3>Letzte Vorschläge</h3><p>Deine Ergebnisse vom letzten Mal.</p><span class="meta">Ansehen →</span></button>`:''}
+</div>`}
+
+/* Finder */
+function finder(){
+const prog=`<div class="prog" aria-label="Frage ${step+1} von 3">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
+let body='';
+if(step===0)body=`<h2>Wie viel Zeit hast du?</h2><p class="hint">Wähle eine Antwort. Frage 1 von 3.</p><div class="opts">${TIMES.map(t=>`<button class="opt radio" data-z="${t.id}" aria-pressed="${ans.z===t.id}"><span class="box"></span><span><b>${esc(t.b)}</b><span>${esc(t.s)}</span></span></button>`).join('')}</div>`;
+if(step===1)body=`<h2>Was kannst du gut?</h2><p class="hint">Wähle so viel du willst. Auch „nichts Besonderes“ ist okay. Frage 2 von 3.</p><div class="opts">${SKILLS.map(s=>`<button class="opt" data-k="${s.id}" aria-pressed="${ans.k.includes(s.id)}"><span class="box"></span><span><b>${esc(s.b)}</b></span></button>`).join('')}</div>`;
+if(step===2)body=`<h2>Was machst du gern?</h2><p class="hint">Für wen oder wofür möchtest du dich einsetzen? Mehrere sind möglich. Frage 3 von 3.</p><div class="opts">${AREAS.map(a=>`<button class="opt" style="${cv(a.id)}" data-a="${a.id}" aria-pressed="${ans.a.includes(a.id)}"><span class="box"></span><span><b>${esc(a.n)}</b><span>${esc(a.d)}</span></span></button>`).join('')}</div>`;
+const nextOk=step!==0||ans.z;
+return `${backBtn(step?'Vorherige Frage':'Startseite')}<section class="panel q">${prog}${body}
+<div class="nav"><button class="btn" id="prev">${step?'← Zurück':'Abbrechen'}</button><button class="btn pri" id="next" ${nextOk?'':'disabled'}>${step<2?'Weiter →':'Vorschläge zeigen →'}</button></div></section>`}
+
+function finderBind(){
+V.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ans.z=b.dataset.z;store.set('ans',ans);render()});
+V.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const id=b.dataset.k;ans.k=ans.k.includes(id)?ans.k.filter(x=>x!==id):[...ans.k,id];store.set('ans',ans);b.setAttribute('aria-pressed',ans.k.includes(id))});
+V.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const id=b.dataset.a;ans.a=ans.a.includes(id)?ans.a.filter(x=>x!==id):[...ans.a,id];store.set('ans',ans);b.setAttribute('aria-pressed',ans.a.includes(id))});
+const p=document.getElementById('prev'),n=document.getElementById('next');
+if(p)p.onclick=()=>{if(step){step--;render()}else back()};
+if(n)n.onclick=()=>{if(step<2){step++;render();window.scrollTo({top:0,behavior:'instant'})}else go('result',null,false)};
+const bk=V.querySelector('[data-back]');if(bk&&step)bk.onclick=()=>{step--;render()};
+}
+
+/* Bewertung */
+function score(t){
+let s=0,why=[];
+if(ans.z&&t.z.includes(ans.z)){s+=3;why.push('passt zu deiner Zeit')}
+const ha=ans.a.filter(a=>t.a.includes(a));if(ha.length){s+=3+ha.length;why.push(ha.map(a=>AREA[a].n).join(', '))}
+const hk=ans.k.filter(k=>t.k.includes(k));if(hk.length){s+=hk.length;why.push(hk.length===1?'1 Stärke von dir passt':hk.length+' Stärken von dir passen')}
+if(!ans.a.length)s+=1;
+const zOk=!ans.z||t.z.includes(ans.z);const aOk=!ans.a.length||ha.length>0;
+return{t,s,why,top:zOk&&aOk}}
+function card(t,why){const a=t.a[0];return `<article class="card" style="${cv(ans.a.find(x=>t.a.includes(x))||a)}"><h3>${esc(t.t)}</h3>${why?`<span class="match">${esc(why)}</span>`:''}<p>${esc(t.kurz)}</p><div class="row"><button class="btn" data-go="detail:${t.id}">Mehr erfahren →</button>${starBtn(t.id)}</div></article>`}
+
+function result(){
+const all=TYPES.map(score).sort((x,y)=>y.s-x.s);
+const top=all.filter(r=>r.top),rest=all.filter(r=>!r.top&&r.s>=3).slice(0,4);
+const z=TIMES.find(t=>t.id===ans.z);
+const sum=`<div class="sum">${z?`<span class="pill">${esc(z.b)}</span>`:''}${ans.k.map(k=>`<span class="pill">${esc(SKILLS.find(s=>s.id===k).b)}</span>`).join('')}${ans.a.map(a=>`<span class="pill c" style="${cv(a)}">${esc(AREA[a].n)}</span>`).join('')}</div>`;
+return `${backBtn('Startseite')}<section class="hero" style="padding-top:4px"><h1>Deine Vorschläge</h1><p>Sortiert danach, wie gut sie zu deinen Antworten passen. Tippe auf eine Karte, um zu sehen, was dich erwartet und wo du Einsätze findest.</p>${sum}<div class="nav" style="justify-content:flex-start"><button class="btn" data-go="finder">Antworten ändern</button></div></section>
+${top.length?`<div class="cards">${top.map(r=>card(r.t,r.why.join(' · '))).join('')}</div>`:`<div class="empty">Keine Idee passt genau zu Zeit und Interessen. Schau dir die Ideen unten an oder ändere deine Antworten.</div>`}
+${rest.length?`<section class="sec"><h2>Auch interessant</h2><p>Passt nicht ganz zu deiner Zeit oder deinen Interessen, ist aber nah dran.</p><div class="cards">${rest.map(r=>card(r.t,r.why.join(' · '))).join('')}</div></section>`:''}
+${generalBlock()}`}
+
+function generalBlock(){return `<section class="sec"><h2>Einsätze in deiner Nähe finden</h2><p>Diese Stellen gibt es bundesweit. Gib dort deinen Ort oder deine Postleitzahl ein.</p><div class="links">${GENERAL.map(linkRow).join('')}</div></section>`}
+function linkRow(k){const x=L[k];const host=x.u.replace(/^https?:\/\//,'').replace(/\/.*$/,'');return `<a class="lnk" href="${x.u}" target="_blank" rel="noopener"><span><b>${esc(x.t)}</b><span>${esc(x.d)}</span><em>${esc(host)}</em></span><span class="arr">↗</span></a>`}
+
+/* Bereich */
+function area(id){const a=AREA[id];const list=TYPES.filter(t=>t.a.includes(id));
+return `${backBtn('Startseite')}<section class="hero" style="padding-top:4px;${cv(id)}"><span class="pill c" style="${cv(id)}">${esc(a.n)}</span><h1 style="margin-top:12px">${esc(a.n)}</h1><p>${esc(a.d)} Hier sind ${list.length} Arten von Ehrenamt in diesem Bereich.</p></section>
+<div class="cards">${list.map(t=>`<article class="card" style="${cv(id)}"><h3>${esc(t.t)}</h3><span class="match">${esc(t.z.map(z=>({einmal:'einmalig',wenig:'1–2 h/Woche',viel:'3+ h/Woche',flex:'flexibel'})[z]).join(' · '))}</span><p>${esc(t.kurz)}</p><div class="row"><button class="btn" data-go="detail:${t.id}">Mehr erfahren →</button>${starBtn(t.id)}</div></article>`).join('')}</div>${generalBlock()}`}
+
+/* Detail */
+function detail(id){const t=TYPE[id];const a=ans.a.find(x=>t.a.includes(x))||t.a[0];
+const i=TYPES.indexOf(t),prev=TYPES[i-1],next=TYPES[i+1];
+return `${backBtn('Zurück')}<section class="detail" style="${cv(a)}"><div class="sum">${t.a.slice(0,4).map(x=>`<span class="pill c" style="${cv(x)}">${esc(AREA[x].n)}</span>`).join('')}${t.a.length>4?'<span class="pill">alle Bereiche</span>':''}</div>
+<h1>${esc(t.t)}</h1><p class="lead">${esc(t.kurz)}</p><div class="nav" style="justify-content:flex-start">${starBtn(t.id)}</div>
+<div class="facts">
+<div class="fact f-blue"><h3 class="mono">Was erwartet dich?</h3><ul>${t.was.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
+<div class="fact f-green"><h3 class="mono">Wie viel Zeit?</h3><p>${esc(t.zeit)}</p></div>
+<div class="fact f-gold"><h3 class="mono">Was brauchst du?</h3><p>${esc(t.braucht)}</p></div>
+<div class="fact f-red"><h3 class="mono">Tipp</h3><p>${esc(t.tipp)}</p></div>
+</div>
+<section class="sec"><h2>Hier findest du Einsätze</h2><p>Geprüfte Seiten von Organisationen und Plattformen. Sie öffnen sich in einem neuen Fenster.</p><div class="links">${t.l.map(linkRow).join('')}</div>
+<p class="note">Vor dem Start lohnt sich die Frage an die Organisation: „Bin ich bei euch versichert?“ <button class="back" style="padding:0;min-height:0;color:var(--acc)" data-go="wissen">Mehr zur Versicherung →</button></p></section>
+<div class="nav">${prev?`<button class="btn" data-go="detail:${prev.id}">← ${esc(prev.t)}</button>`:'<span></span>'}${next?`<button class="btn" data-go="detail:${next.id}">${esc(next.t)} →</button>`:''}</div></section>`}
+
+/* Wissen */
+function wissen(){return `${backBtn('Zurück')}<section class="info"><h2>Gut zu wissen</h2><p style="color:var(--mute);max-width:62ch">Das Wichtigste zu Versicherung, Geld und Führungszeugnis, in einfachen Worten. Stand: Dezember 2026.</p>
+<div class="grid2">
+<div class="panel"><h3 class="mono" style="color:var(--c-sport)">Unfallversicherung</h3>
+<p>Viele Ehrenamtliche sind <b>automatisch und kostenlos</b> gesetzlich unfallversichert. Du musst dich dafür nicht anmelden.</p>
+<ul><li>Das gilt vor allem, wenn du im Auftrag einer Gemeinde, einer Schule oder einer öffentlichen Stelle hilfst, oder in einem Verein mit deren Zustimmung.</li><li>Im Gesundheits- und Sozialbereich ist oft die BGW zuständig, in Kirchengemeinden die VBG.</li><li>Versichert sind die Tätigkeit selbst und der direkte Weg hin und zurück. Private Treffen danach zählen nicht.</li><li>Gewählte Ehrenamtliche in gemeinnützigen Vereinen (z. B. Vorstand) können sich freiwillig versichern.</li></ul></div>
+<div class="panel"><h3 class="mono" style="color:var(--c-kinder)">Haftpflicht</h3>
+<p>Wenn du aus Versehen etwas kaputt machst oder jemand verletzt wird:</p>
+<ul><li>Oft hat der Verein oder die Organisation eine Haftpflichtversicherung für ihre Ehrenamtlichen.</li><li>Sonst hilft meist zuerst deine private Haftpflichtversicherung.</li><li>Viele Bundesländer haben zusätzlich eine Sammel-Versicherung für Ehrenamtliche. Sie springt ein, wenn sonst niemand zahlt.</li></ul>
+<p><b>Unser Tipp:</b> Frag vor dem Start einfach: „Wie bin ich bei euch versichert?“</p></div>
+</div>
+<div class="links" style="margin-top:14px">${['dguv','dseevers','dseeberat'].map(linkRow).join('')}</div>
+
+<section class="sec"><div class="grid2">
+<div class="panel"><h3 class="mono" style="color:var(--acc)">Ehrenamtspauschale</h3>
+<div class="big-num">960 €</div><p style="margin-top:4px">pro Jahr bleiben <b>steuerfrei und frei von Sozialabgaben</b> (seit 1. Januar 2026, vorher 840 €).</p>
+<ul><li>Für Geld, das du für ein Ehrenamt bekommst, z. B. als Vorstand, Kassenwart:in oder Helfer:in.</li><li>Nur bei gemeinnützigen Organisationen oder öffentlichen Stellen, und nur nebenbei (höchstens ein Drittel einer Vollzeitstelle).</li><li>Gesetz: § 3 Nr. 26a Einkommensteuergesetz.</li></ul></div>
+<div class="panel"><h3 class="mono" style="color:var(--c-sport)">Übungsleiterpauschale</h3>
+<div class="big-num" style="color:var(--c-sport)">3.300 €</div><p style="margin-top:4px">pro Jahr steuerfrei (seit 1. Januar 2026, vorher 3.000 €).</p>
+<ul><li>Für Trainer:innen, Übungsleiter:innen, Betreuer:innen und ähnliche Aufgaben, oder für die Pflege alter, kranker oder behinderter Menschen.</li><li>Für dieselbe Tätigkeit gibt es nicht beide Pauschalen. Für zwei verschiedene Tätigkeiten geht es.</li><li>Gesetz: § 3 Nr. 26 Einkommensteuergesetz.</li></ul></div>
+</div></section>
+
+<section class="sec panel"><h3 class="mono">Schnell-Check: Bleibt mein Geld steuerfrei?</h3>
+<form class="calc" id="calc"><div><label for="betrag">Wie viel bekommst du pro Monat?</label><br><input id="betrag" type="number" inputmode="decimal" min="0" step="5" value="${store.get('betrag',50)}"> <span>Euro</span></div>
+<div><label for="art">Was machst du?</label><br><select id="art"><option value="960">Ehrenamt (z. B. Vorstand, Helfer:in)</option><option value="3300">Trainer:in, Übungsleiter:in, Betreuer:in</option></select></div>
+<div class="bar" aria-hidden="true"><i id="b1" style="background:var(--acc)"></i><i id="b2" style="background:var(--c-tafel)"></i></div>
+<p class="res" id="res"></p></form>
+<p class="note">Nur eine grobe Orientierung. Hast du mehrere Ehrenämter, gilt der Betrag für alle zusammen. Bei Fragen hilft das Finanzamt oder eine Steuerberatung.</p></section>
+<div class="links" style="margin-top:14px">${['bmf','dseesteuer'].map(linkRow).join('')}</div>
+
+<section class="sec"><div class="grid2">
+<div class="panel"><h3 class="mono" style="color:var(--c-senioren)">Führungszeugnis</h3><p>Wer mit Kindern und Jugendlichen arbeitet, braucht meist ein <b>erweitertes Führungszeugnis</b>. Du beantragst es beim Bürgeramt oder online. Mit einer Bestätigung der Organisation über dein Ehrenamt ist es in der Regel kostenlos.</p></div>
+<div class="panel"><h3 class="mono" style="color:var(--c-tiere)">Arbeitslos und Ehrenamt?</h3><p>Ein Ehrenamt ist auch mit Arbeitslosengeld möglich. Wenn du mehr als 15 Stunden pro Woche ehrenamtlich tätig bist, musst du das der Agentur für Arbeit melden.</p></div>
+</div></section></section>`}
+
+function calcBind(){const f=document.getElementById('calc');if(!f)return;const run=()=>{const m=Math.max(0,parseFloat(document.getElementById('betrag').value)||0);store.set('betrag',m);const lim=+document.getElementById('art').value;const y=m*12;const frei=Math.min(y,lim),pfl=Math.max(0,y-lim);const max=Math.max(y,lim);
+document.getElementById('b1').style.width=(frei/max*100)+'%';document.getElementById('b2').style.width=(pfl/max*100)+'%';
+const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2})+' €';
+document.getElementById('res').innerHTML=pfl>0?`Im Jahr sind das <b>${fmt(y)}</b>. Davon sind <b>${fmt(lim)}</b> frei. <b style="color:var(--c-tafel)">${fmt(pfl)}</b> liegen darüber und können steuer- und abgabenpflichtig sein.`:`Im Jahr sind das <b>${fmt(y)}</b>. Das liegt unter <b>${fmt(lim)}</b> und bleibt <b style="color:var(--acc)">steuerfrei</b>. Noch ${fmt(lim-y)} Luft.`};
+f.oninput=run;f.onsubmit=e=>e.preventDefault();run()}
+
+function merkliste(){const list=merk.map(id=>TYPE[id]).filter(Boolean);
+return `${backBtn('Startseite')}<section class="hero" style="padding-top:4px"><h1>Merkliste</h1><p>Deine gespeicherten Ideen. Sie bleiben auf diesem Gerät gespeichert.</p></section>
+${list.length?`<div class="cards">${list.map(t=>card(t,'')).join('')}</div>`:`<div class="empty">Noch nichts gemerkt. Tippe bei einer Idee auf „☆ Merken“.<br><br><button class="btn pri" data-go="finder">Finder starten</button></div>`}`}
+
+/* Erweiterung von bind */
+const _bind=bind;bind=function(){_bind();if(cur.view==='finder')finderBind();if(cur.view==='wissen')calcBind();
+if(cur.view==='merkliste')V.querySelectorAll('[data-star]').forEach(b=>b.addEventListener('click',()=>render()))};
+
+/* Seitenleiste */
+document.getElementById('sidenav').innerHTML=AREAS.map(a=>`<button data-area="${a.id}"><i style="background:var(--c-${a.id})"></i>${esc(a.n)}</button>`).join('')+`<button data-w="1"><i style="background:var(--acc)"></i>Gut zu wissen</button><button data-m="1"><i style="background:var(--c-merk)"></i>Merkliste</button>`;
+document.getElementById('sidenav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.area)go('area',b.dataset.area);else if(b.dataset.w)go('wissen');else go('merkliste')};
+const q=document.getElementById('q'),hits=document.getElementById('hits');
+q.oninput=()=>{const s=q.value.trim().toLowerCase();if(s.length<2){hits.innerHTML='';return}
+const r=TYPES.filter(t=>(t.t+' '+t.kurz+' '+t.was.join(' ')+' '+t.a.map(a=>AREA[a].n).join(' ')).toLowerCase().includes(s)).slice(0,8);
+hits.innerHTML=`<small>${r.length?r.length+' Treffer':'Keine Treffer'}</small><nav>${r.map(t=>`<button data-t="${t.id}"><i style="background:var(--c-${t.a[0]})"></i>${esc(t.t)}</button>`).join('')}</nav>`};
+hits.onclick=e=>{const b=e.target.closest('button');if(b)go('detail',b.dataset.t)};
+document.getElementById('home').onclick=()=>{stack=[];cur=null;go('start',null,false)};
+
+go('start',null,false);
+if(location.hostname.endsWith('kompassapps.de')&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+
+</body>
+</html>
